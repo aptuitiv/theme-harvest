@@ -18,17 +18,7 @@
         {% if video %}
             {{ bannerMacros.bannerVideo(video, image, imageSize == 'large' ? _core.theme.settings.largeBannerImageSizes : _core.theme.settings.bannerImageSizes, true) }}
         {% elseif image %}
-            {{ bannerMacros.bannerImage(
-                image,
-                imageCrop,
-                imageSize == 'large' ? _core.theme.settings.largeBannerImageSizes : _core.theme.settings.bannerImageSizes,
-                imageSize == 'large' ? _core.theme.settings.largeBannerMinImageRatio : _core.theme.settings.bannerMinImageRatio,
-                imageSize == 'large' ? _core.theme.settings.largeBannerImageRatio :_core.theme.settings.bannerImageRatio,
-                imageSize == 'large' ? _core.theme.settings.largeBannerImageCropStrategy : _core.theme.settings.bannerImageCropStrategy,
-                imageSize == 'large' ? _core.theme.settings.largeBannerImageCropOrientation : _core.theme.settings.bannerImageCropOrientation,
-                content|length > 0 or heading|length > 0,
-                true
-            ) }}
+            {{ bannerMacros.bannerImage(image, content|length > 0 or heading|length > 0, true) }}
         {% endif %}
 
         {% if content|length > 0 or heading|length > 0 %}

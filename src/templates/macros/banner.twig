@@ -1,139 +1,160 @@
 {# Macros for the Banner Bar and large banners #}
 
 {##
- # Banner Image Macro
+ # Banner Image Macro, using the image field's named sizes
+ #
+ # Reads the size the image uses (image.fieldSizeData) and outputs:
+ # - The Banner's aspect ratio: the main image's shape everywhere, then each shape with a media query, at its media query.
+ # - Without content: the image tag (a <picture> when the field's output is Picture).
+ # - With content: the image as a background image. A background image has no srcset, so each file gets its own
+ #   rule, at its shape's media query and the screen widths it's for (up to its width, after the shape's previous file).
+ #
+ # The rules follow how a <picture> picks its image: the main image (the <img>) shows where no source matches,
+ # and the first source that matches wins. CSS uses the last rule that matches, so the main image's rules come
+ # first and the shapes with a media query follow in reverse order.
+ #
  # - image: The image to display
- # - imageCrop: The crop orientation for the image
- # - bannerImageSizes: The image sizes to use for the aspect ratios from theme settings.
- # - bannerMinImageRatio: The minimum aspect ratio for the banner image. From theme settings.
- # - bannerImageRatio: The default aspect ratio for the banner image. From theme settings.
- # - bannerImageCropStrategy: The crop strategy for the banner image. From theme settings.
- # - bannerImageCropOrientation: The crop orientation for the banner image. From theme settings.
- # - hasContent: Whether the banner has content. This is used to determine if the image should be a background image or a div with the image.
+ # - hasContent: Whether the banner has content. With content the image is a background image so that the banner can grow with the content.
  # - doCss: Whether to output the CSS for the aspect ratios
  #}
-{% macro bannerImage(
-    image,
-    imageCrop,
-    bannerImageSizes,
-    bannerMinImageRatio,
-    bannerImageRatio,
-    bannerImageCropStrategy,
-    bannerImageCropOrientation,
-    hasContent,
-    doCss
-) %}
-    {% set css = [] %}
-    {# The minimum aspect ratio for the banner image. This prevents the image from being too tall. #}
-    {% set minimumRatio = bannerMinImageRatio.number ?? (4/9) %}
+{% macro bannerImage(image, hasContent, doCss) %}
+    {# "fieldSizeData" is the image size the image uses, from the image field's sizes.
+        Its "shapes" are the shapes of that size (like each aspect ratio crop), in the field's order. #}
+    {% set sizeData = image.fieldSizeData %}
 
-    {# Set the default aspect ratio to use with the image cropping and in the CSS for the Banner tag #}
-    {% set defaultCropAspectRatio = bannerImageRatio.ratioX ?? '120x9' %}
-    {% set defaultCssAspectRatio = bannerImageRatio.ratioSlash ?? '20/99' %}
+    {# Build the groups of rules. Each group has:
+        - media: The shape's media query as a list of media queries. A "Match any" media query is a comma list, so it's split
+            so that a file's width range can be added to each part. Empty for the main image, which applies everywhere.
+        - ratio: The CSS aspect ratio. Empty when it isn't known.
+        - files: The files to use as a background image, smallest first. Each is {src, width}.
 
-    {# Get the aspect ratio of the image #}
-    {% set imageCropAspectRatio = defaultCropAspectRatio %}
-    {% set imageCssAspectRatio = defaultCssAspectRatio %}
-    {% set imageRatio = 1 %}
-    {% if image.width && image.height %}
-        {# Set the crop ratios to come from the image size #}
-        {% set imageCropAspectRatio = image.width ~ 'x' ~ image.height %}
-        {% set imageCssAspectRatio = image.width ~ '/' ~ image.height %}
-        {% set imageRatio = image.width.get() / image.height.get() %}
-
-        {# If the banner crop stragegy is to always crop, or if the image is too tall then set the
-            # crop aspect ratio to the default aspect ratio and the CSS aspect ratio to the default aspect ratio
-            #}
-        {% if bannerImageCropStrategy == 'crop' or (imageRatio < minimumRatio) %}
-            {% set imageCropAspectRatio = defaultCropAspectRatio %}
-            {% set imageCssAspectRatio = defaultCssAspectRatio %}
-        {% endif %}
-    {% endif %}
-
-    {# Set the crop orientation #}
-    {% set cropOrientation = bannerImageCropOrientation %}
-    {% if imageCrop && imageCrop != 'Site default' %}
-        {% set cropOrientation = imageCrop %}
-    {% endif %}
-
-    {# Extract the image sizes from the settings and sort them by width #}
-    {% set sizes = [] %}
-    {% for imageSize in bannerImageSizes %}
-        {% set sizes = sizes|merge([{width: imageSize.size.x, height: imageSize.size.y, ratio: imageSize.size.number}]) %}
-    {% endfor %}
-    {% set sizes = sizes|sort_by_key("width") %}
-
-    {% if sizes|length > 0 %}
-        {% set maxWidth = 0 %}
-        {% for size in sizes %}
-            {# Set up the aspect ratio to use with the image cropping and in the CSS for the Banner tag #}
-            {% set cropAspectRatio = imageCropAspectRatio %}
-            {% set cssAspectRatio = imageCssAspectRatio %}
-            {% set cssMinWidth = loop.first ? 1 : size.width %}
-            {% if bannerImageCropStrategy == 'crop' or (imageRatio < minimumRatio && size.ratio > imageRatio) %}
-                {% set cropAspectRatio = size.width ~ 'x' ~ size.height %}
-                {% set cssAspectRatio = size.width ~ '/' ~ size.height %}
+        mainGroup is for the primary/default image that is output in the <img> tag portion of the <picture> tag.
+        It's here so that if it does not have any media queries then it's still handled.
+    #}
+    {% set groups = [] %}
+    {% set mainGroup = null %}
+    {% if sizeData and sizeData.shapes|length > 0 %}
+        {% for shape in sizeData.shapes %}
+            {# The aspect ratio: the ratio that was set for an aspect ratio crop, otherwise the shape's largest file #}
+            {% set ratio = '' %}
+            {% if shape.shapeType == 'cropRatio' and shape.shapeAspectRatio %}
+                {% set ratio = shape.shapeAspectRatio.ratioSlash %}
+            {% elseif shape.width and shape.height %}
+                {% set ratio = shape.width ~ '/' ~ shape.height %}
             {% endif %}
-            {% set css = css|merge([{
-                minWidth: cssMinWidth,
-                cssAspectRatio: cssAspectRatio,
-                image: image.crop({width: size.width, ar: cropAspectRatio, crop: cropOrientation|lower}).src
-            }]) %}
 
-            {# Add the image sources and preload media queries #}
-            {% do image.addSource("(max-width: " ~ size.width ~ "px)")
-                .crop({
-                    width: size.width,
-                    ar: cropAspectRatio,
-                    crop: cropOrientation|lower
-                })
-                .preloadMedia(
-                    loop.first ?
-                    "(max-width: "  ~ size.width ~"px)" :
-                    "(min-width: " ~ (maxWidth + 1) ~ "px) and (max-width: "  ~ size.width ~"px)"
-                )
-            %}
-            {% set maxWidth = size.width %}
+            {# The files. A fixed size with its 2x file only uses the 1x file, as the 2x file is for sharp screens, not wider ones. #}
+            {% set files = [] %}
+            {% for file in shape.files %}
+                {% if loop.first or not shape.isDensity %}
+                    {% set files = files|merge([{src: file.src, width: file.width}]) %}
+                {% endif %}
+            {% endfor %}
+
+            {# The media query, split into its comma separated parts #}
+            {% set media = [] %}
+            {% if shape.mediaQuery %}
+                {% for part in shape.mediaQuery|split(',') %}
+                    {% if part|trim|length > 0 %}
+                        {% set media = media|merge([part|trim]) %}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            {# The main image (the <img>) applies wherever no shape with a media query does.
+                "hasMediaQuery" notes that the main image's shape is also a <source>, so its background images are
+                already output at its media query and aren't repeated for the main image. #}
+            {% if shape.isFallback %}
+                {% set mainGroup = {media: [], ratio: ratio, files: files, hasMediaQuery: media|length > 0} %}
+            {% endif %}
+
+            {# A shape with a media query is a <source>. Add it to the start of the list so that the list is in reverse order. #}
+            {% if media|length > 0 %}
+                {% set groups = [{media: media, ratio: ratio, files: files}]|merge(groups) %}
+            {% endif %}
         {% endfor %}
-    {% else %}
-        {# The image sizes are not set, so set the CSS using the image's crop aspect ratio #}
-        {% inlinecss %}
-            .Banner {aspect-ratio: {{ imageCssAspectRatio }}; }
-        {% endinlinecss %}
     {% endif %}
+
+    {# Without a main image shape the main image is the original image: the size's main image is the original, or the
+        image has no sizes. Use the original's size for the aspect ratio. #}
+    {% if mainGroup is null %}
+        {% set ratio = '' %}
+        {% if sizeData and sizeData.width and sizeData.height %}
+            {% set ratio = sizeData.width ~ '/' ~ sizeData.height %}
+        {% elseif image.width and image.height %}
+            {% set ratio = image.width ~ '/' ~ image.height %}
+        {% endif %}
+        {% set mainGroup = {media: [], ratio: ratio, files: [{src: image.src, width: null}], hasMediaQuery: false} %}
+    {% endif %}
+    {% set groups = [mainGroup]|merge(groups) %}
 
     {# Set the inline CSS for the banner aspect ratios #}
     {% if doCss %}
         {% inlinecss %}
-        {% for cssOption in css %}
-            @media (min-width: {{ cssOption.minWidth }}px) {
-                .Banner {aspect-ratio: {{ cssOption.cssAspectRatio }}; }
-            }
-        {% endfor %}
+            {% for group in groups %}
+                {% if group.ratio %}
+                    {% if group.media|length > 0 %}
+                        @media {{ group.media|join(', ') }} {
+                            .Banner {aspect-ratio: {{ group.ratio }}; }
+                        }
+                    {% else %}
+                        {# This is likely the main image shape so it's the default aspect ratio #}
+                        .Banner {aspect-ratio: {{ group.ratio }}; }
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
         {% endinlinecss %}
     {% endif %}
 
+    {# Output the image #}
     {% if !hasContent %}
-        {# Output the image #}
-        {# Set the cropping for the image #}
-        {% do image.crop({
-            ar: imageCropAspectRatio,
-            crop: cropOrientation|lower
-        }) %}
-
-        {# Output the banner image #}
+        {# Output the image tag. The modifier class follows the field's crop position (e.g. top or bottom). #}
         {% set image.picture.class = "Banner-picture" %}
-        {% set image.class = "Banner-image Banner-image--" ~ cropOrientation|lower %}
-        {% do image.prioritize({ media: "(min-width: " ~ (maxWidth + 1) ~ "px)" }) %}
+        {% set image.class = "Banner-image" ~ (image.cropPosition ? " Banner-image--" ~ image.cropPosition|lower : "") %}
+        {# Preload the image. The preload links follow the <picture>'s sources, so don't pass a media query. #}
+        {% do image.prioritize() %}
         <div class="Banner-bg">{{ image.tag }}</div>
     {% else %}
         {# Set the image as a background image. This is done so that the banner will properly grow with the content if the content is tall #}
-        {% set uniqueClass = 'Banner-bg' ~random_string() %}
+        {% set uniqueClass = 'Banner-bg' ~ random_string() %}
         {% inlinecss %}
-            {% for cssOption in css %}
-            @media (min-width: {{ cssOption.minWidth }}px) {
-                .{{ uniqueClass}} {background-image: url({{ cssOption.image }}); }
-            }
+            {# The main image is first. Skip it when its shape has a media query, as its rules are output with the
+                other shapes. (The aspect ratio still keeps the main image's rule, so that the banner always has a height.) #}
+            {% for group in groups %}
+                {% if not group.hasMediaQuery %}
+                    {% set previousWidth = 0 %}
+                    {% for file in group.files %}
+                        {# The screen widths this file is for, when its shape has more than one file #}
+                        {% set range = '' %}
+                        {% if group.files|length > 1 and file.width %}
+                            {% if loop.first %}
+                                {% set range = '(width <= ' ~ file.width ~ 'px)' %}
+                            {% elseif loop.last %}
+                                {% set range = '(width > ' ~ previousWidth ~ 'px)' %}
+                            {% else %}
+                                {% set range = '(' ~ previousWidth ~ 'px < width <= ' ~ file.width ~ 'px)' %}
+                            {% endif %}
+                            {% set previousWidth = file.width %}
+                        {% endif %}
+
+                        {# Add the width range to each part of the shape's media query #}
+                        {% set queries = [] %}
+                        {% for part in group.media %}
+                            {% set queries = queries|merge([range ? part ~ ' and ' ~ range : part]) %}
+                        {% endfor %}
+                        {% if queries|length == 0 and range %}
+                            {% set queries = [range] %}
+                        {% endif %}
+
+                        {% if queries|length > 0 %}
+                            @media {{ queries|join(', ') }} {
+                                .{{ uniqueClass }} {background-image: url({{ file.src }}); }
+                            }
+                        {% else %}
+                            .{{ uniqueClass }} {background-image: url({{ file.src }}); }
+                        {% endif %}
+                    {% endfor %}
+              {% endif %}
             {% endfor %}
         {% endinlinecss %}
         <div class="Banner-bg {{ uniqueClass }}"></div>
