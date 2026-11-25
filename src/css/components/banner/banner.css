@@ -19,19 +19,12 @@
 \* ------------------------------------ */
 
 .Banner-bg {
-    background-position: center;
-    background-repeat: no-repeat;
-    background-size: cover;
     height: 100%;
     left: 0;
     position: absolute;
     top: 0;
     width: 100%;
     z-index: 1;
-}
-
-.Banner-picture {
-    height: 100%;
 }
 
 .Banner-image,
@@ -41,12 +34,9 @@
     width: 100%;
 }
 
-.Banner-image--top {
-    object-position: top;
-}
-
-.Banner-image--bottom {
-    object-position: bottom;
+.Banner-image {
+    display: block; /* display: block stops the browser from leaving space under an inline <img> for text descenders */
+    object-position: var(--Banner-image-position, center);
 }
 
 /* Play/pause toggle for the banner video. Position and appearance come from

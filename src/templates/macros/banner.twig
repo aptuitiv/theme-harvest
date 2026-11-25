@@ -2,35 +2,26 @@
 
 {##
  # Banner image macro
+ # The image fills Banner-bg (absolutely positioned behind the content) with object-fit: cover, so the banner
+ # keeps its aspect ratio and grows when the content is taller.
  # - image: The image to display
- # - hasContent: Whether the banner has content. With content the image is a background image so that the banner can grow with the content.
  # - doCss: Whether to output the CSS for the aspect ratios
+ # - prioritize: Whether to preload the image with high priority. Only for an image near the top of the page.
  #}
-{% macro bannerImage(image, hasContent, doCss) %}
-    {# Set the inline CSS for the banner aspect ratios #}
+{% macro bannerImage(image, doCss, prioritize) %}
     {% if doCss %}
         {% inlinecss %}{{ image.aspectRatioCss('.Banner') }}{% endinlinecss %}
     {% endif %}
 
-    {# Output the image #}
-    {% if !hasContent %}
-        {# Output the image tag. The modifier class follows the field's crop position (e.g. top or bottom). #}
-        {% set image.picture.class = "Banner-picture" %}
-        {% set image.class = "Banner-image" ~ (image.cropPosition ? " Banner-image--" ~ image.cropPosition|lower : "") %}
-        {# Preload the image. The preload links follow the <picture>'s sources, so don't pass a media query. #}
+    {% set image.class = 'Banner-image' %}
+    {% if prioritize ?? true %}
+        {# The preload links follow the <picture>'s sources, so don't pass a media query #}
         {% do image.prioritize() %}
-        <div class="Banner-bg">{{ image.tag }}</div>
-    {% else %}
-        {# Set the image as a background image. This is done so that the banner will properly grow with the content if the content is tall #}
-        {% set uniqueClass = 'Banner-bg' ~ random_string() %}
-
-        {% do image.prioritize({background: true}) %}
-        {% inlinecss %}
-            {{ image.backgroundCss('.' ~ uniqueClass, {position: true}) }}
-        {% endinlinecss %}
-
-        <div class="Banner-bg {{ uniqueClass }}"></div>
     {% endif %}
+
+    {# Keep the focal point or crop position in view when the content makes the banner taller than the image #}
+    {% set position = image.objectPositionCss.value ?? '' %}
+    <div class="Banner-bg"{% if position %} style="--Banner-image-position: {{ position }}"{% endif %}>{{ image.tag }}</div>
 {% endmacro %}
 
 

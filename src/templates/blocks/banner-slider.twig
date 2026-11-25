@@ -16,17 +16,7 @@
             {% if slide.video %}
                 {{ bannerMacros.bannerVideo(slide.video, slide.image, imageSize == 'large' ? _core.theme.settings.largeBannerImageSizes : _core.theme.settings.bannerImageSizes, true) }}
             {% elseif slide.image %}
-                {{ bannerMacros.bannerImage(
-                    slide.image,
-                    slide.imageCrop,
-                    imageSize == 'large' ? _core.theme.settings.largeBannerImageSizes : _core.theme.settings.bannerImageSizes,
-                    imageSize == 'large' ? _core.theme.settings.largeBannerMinImageRatio : _core.theme.settings.bannerMinImageRatio,
-                    imageSize == 'large' ? _core.theme.settings.largeBannerImageRatio :_core.theme.settings.bannerImageRatio,
-                    imageSize == 'large' ? _core.theme.settings.largeBannerImageCropStrategy : _core.theme.settings.bannerImageCropStrategy,
-                    imageSize == 'large' ? _core.theme.settings.largeBannerImageCropOrientation : _core.theme.settings.bannerImageCropOrientation,
-                    slide.content|length > 0,
-                    doCss
-                ) }}
+                {{ bannerMacros.bannerImage(slide.image, doCss, doCss) }}
             {% endif %}
 
              {% if (pagination is iterable && pagination|length > 0) || slide.content|length > 0 || slide.heading|length > 0 %}
