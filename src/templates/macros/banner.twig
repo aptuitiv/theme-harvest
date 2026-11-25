@@ -117,7 +117,41 @@
     {% else %}
         {# Set the image as a background image. This is done so that the banner will properly grow with the content if the content is tall #}
         {% set uniqueClass = 'Banner-bg' ~ random_string() %}
+
+        {# Position the background image on the point the image is cropped around, so that the point stays in view
+            when the banner grows taller than the image to fit its content (Banner-bg otherwise centers it).
+            The point is, in order:
+            - The focal point set in the template or by an editor on the field.
+            - The field's crop position. "auto" has no fixed point, so the image stays centered.
+            - The focal point stored on the image file, which the CDN crops around when there's neither of those.
+            A focal point is a percentage of the original image. The files are already cropped around it, so on a side
+            that a crop made smaller the point is a little nearer the middle of the file than this. It's close enough
+            to keep the point in view. #}
+        {% set cropPositions = {
+            lefttop: 'left top',
+            top: 'center top',
+            righttop: 'right top',
+            left: 'left center',
+            center: 'center',
+            right: 'right center',
+            leftbottom: 'left bottom',
+            bottom: 'center bottom',
+            rightbottom: 'right bottom'
+        } %}
+        {% set backgroundPosition = '' %}
+        {% if image.focalPoint is not empty %}
+            {% set backgroundPosition = image.focalPoint.x ~ '% ' ~ image.focalPoint.y ~ '%' %}
+        {% elseif image.cropPosition %}
+            {% set backgroundPosition = cropPositions[image.cropPosition|lower] ?? '' %}
+        {% elseif image.fileFocalPoint %}
+            {% set backgroundPosition = image.fileFocalPoint.x ~ '% ' ~ image.fileFocalPoint.y ~ '%' %}
+        {% endif %}
+
         {% inlinecss %}
+            {% if backgroundPosition %}
+                .{{ uniqueClass }} {background-position: {{ backgroundPosition }}; }
+            {% endif %}
+
             {# The main image is first. Skip it when its shape has a media query, as its rules are output with the
                 other shapes. (The aspect ratio still keeps the main image's rule, so that the banner always has a height.) #}
             {% for group in groups %}
