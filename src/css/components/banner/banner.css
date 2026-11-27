@@ -39,6 +39,29 @@
     object-position: var(--Banner-image-position, center);
 }
 
+/* With no aspect ratio, the video sets the banner's height. The video and the content
+   share one grid cell, so the banner is as tall as the taller of the two, and the
+   video still covers it (object-fit: cover) when the content is taller. */
+
+/* postcss-bem-linter: ignore */
+.Banner:has(> .Banner-bg--videoHeight) {
+    display: grid;
+}
+
+/* postcss-bem-linter: ignore */
+.Banner:has(> .Banner-bg--videoHeight) > * {
+    grid-area: 1 / 1;
+}
+
+.Banner-bg--videoHeight {
+    height: auto;
+    position: relative;
+}
+
+.Banner-bg--videoHeight .Banner-video {
+    display: block; /* No space left under an inline <video> for text descenders */
+}
+
 /* Play/pause toggle for the banner video. Position and appearance come from
    .Video-toggle. This only needs to lift it above the Banner-fg overlay (2) and
    the Banner content (3) so that it stays clickable. */

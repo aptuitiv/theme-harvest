@@ -6,15 +6,14 @@
  # Build the slide
  # - slide: the slide to build
  # - doCss: Whether to output the CSS for the aspect ratios
- # - imageSize: The image size to use for the aspect ratios
  # - pagination: Any pagination links to output
  # - paginationClass: The class to add to the pagination links
  #}
-{% macro buildSlide(slide, doCss, imageSize, pagination, paginationClass) %}
+{% macro buildSlide(slide, doCss, pagination, paginationClass) %}
     {% if slide.image or slide.video or slide.content %}
         <div class="Banner{% if not slide.image && not slide.video %} Banner--noMedia{% endif %}" role="group" aria-label="Banner">
             {% if slide.video %}
-                {{ bannerMacros.bannerVideo(slide.video, slide.image, imageSize == 'large' ? _core.theme.settings.largeBannerImageSizes : _core.theme.settings.bannerImageSizes, true) }}
+                {{ bannerMacros.bannerVideo(slide.video, slide.image, doCss) }}
             {% elseif slide.image %}
                 {{ bannerMacros.bannerImage(slide.image, doCss, doCss) }}
             {% endif %}
@@ -52,7 +51,7 @@
     {% if slides|length == 1 %}
         {# There is only one slide #}
         {% set slide = slides|first %}
-        {{ _self.buildSlide(slide, true, imageSize) }}
+        {{ _self.buildSlide(slide, true) }}
     {% else %}
         {# There are mulitple slides. #}
         {% set slidePagination = [] %}
@@ -68,7 +67,7 @@
                 <ul class="splide__list">
                     {% for slide in slides %}
                         <li class="splide__slide">
-                            {{ _self.buildSlide(slide, loop.first, imageSize, slidePagination, randomString) }}
+                            {{ _self.buildSlide(slide, loop.first, slidePagination, randomString) }}
                         </li>
                     {% endfor %}
                 </ul>

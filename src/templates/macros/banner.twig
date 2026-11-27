@@ -28,33 +28,20 @@
 {##
  # Banner Video Macro
  # - video: The video to display
- # - image: The image to display as the postor
- # - bannerImageSizes: The image sizes to use for the aspect ratios from theme settings
+ # - image: The image to display as the poster
  # - doCss: Whether to output the CSS for the aspect ratios
 #}
-{% macro bannerVideo(video, image, bannerImageSizes, doCss) %}
+{% macro bannerVideo(video, image, doCss) %}
     {% import 'macros/macros' as macros %}
     {% set videoId = 'bannerVideo-' ~ random_string(6) %}
-    <div class="Banner-bg">
+    {# The poster's size sets the banner's shape. Without one, the video's own size does. #}
+    {% set ratioCss = doCss and image ? image.aspectRatioCss('.Banner') : '' %}
+    {% if ratioCss %}
+        {% inlinecss %}{{ ratioCss }}{% endinlinecss %}
+    {% endif %}
+    <div class="Banner-bg{% if doCss and not ratioCss %} Banner-bg--videoHeight{% endif %}">
         <video id="{{ videoId }}" class="Banner-video js-video" autoplay muted loop playsinline src="{{ video.src }}"{% if image %} poster="{{ image.src }}"{% endif %}></video>
     </div>
     {# The toggle is a sibling of Banner-bg so that it sits above the Banner-fg overlay and stays clickable #}
     {{ macros.videoToggle(videoId, 'Banner-videoToggle') }}
-    {% if doCss %}
-        {# Set the aspect ratio on the Banner to make this visible #}
-        {# First set a default value #}
-        {% set aspectRatio = '16/9' %}
-        {# Now try and get the aspect ratio from the largest banner image size #}
-        {% if bannerImageSizes|length > 0 %}
-            {% set sizes = [] %}
-            {% for imageSize in bannerImageSizes %}
-                {% set sizes = sizes|merge([{width: imageSize.size.x, ratio: imageSize.size.ratioSlash}]) %}
-            {% endfor %}
-            {% set sizes = sizes|sort_by_key("width") %}
-            {% set aspectRatio = sizes|last.ratio %}
-        {% endif %}
-        {% inlinecss %}
-            .Banner {aspect-ratio: {{ aspectRatio }}; }
-        {% endinlinecss %}
-    {% endif %}
 {% endmacro %}
