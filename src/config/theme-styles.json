@@ -1040,68 +1040,6 @@
             "sidebarSize": "small",
             "groups": [
                 {
-                    "name": "Image Sizes",
-                    "description": "The image can be set to \"Full width\", \"Large\", \"Medium\" or \"Small\" sizes. Below are the widths for those sizes. Only the width is set to allow the image to be any height. If additional widths are set then they will be used to resize the image smaller at those widths.",
-                    "fields": [
-                        {
-                            "name": "blockImageFullWidthSizes",
-                            "label": "Full-width image widths",
-                            "type": "repeatingGrid",
-                            "itemName": "Image size",
-                            "children": [
-                                {
-                                    "name": "maxWidth",
-                                    "label": "Max width",
-                                    "type": "stepper",
-                                    "after": "px"
-                                }
-                            ]
-                        },
-                        {
-                            "name": "blockImageLargeWidthSizes",
-                            "label": "Large image widths",
-                            "type": "repeatingGrid",
-                            "itemName": "Image size",
-                            "children": [
-                                {
-                                    "name": "maxWidth",
-                                    "label": "Max width",
-                                    "type": "stepper",
-                                    "after": "px"
-                                }
-                            ]
-                        },
-                        {
-                            "name": "blockImageMediumWidthSizes",
-                            "label": "Medium image widths",
-                            "type": "repeatingGrid",
-                            "itemName": "Image size",
-                            "children": [
-                                {
-                                    "name": "maxWidth",
-                                    "label": "Max width",
-                                    "type": "stepper",
-                                    "after": "px"
-                                }
-                            ]
-                        },
-                        {
-                            "name": "blockImageSmallWidthSizes",
-                            "label": "Small image widths",
-                            "type": "repeatingGrid",
-                            "itemName": "Image size",
-                            "children": [
-                                {
-                                    "name": "maxWidth",
-                                    "label": "Max width",
-                                    "type": "stepper",
-                                    "after": "px"
-                                }
-                            ]
-                        }
-                    ]
-                },
-                {
                     "name": "Caption",
                     "fields": [
                         {

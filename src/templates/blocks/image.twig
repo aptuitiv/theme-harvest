@@ -1,64 +1,18 @@
 {% import 'macros/macros' as macros %}
 
-{# Macro to resize the image #}
-{% macro doImageSizes(image, imageSizes) %}
-    {% for imageOption in imageSizes %}
-        {% do image.addSource("(max-width: " ~ imageOption.maxWidth ~ "px)").resize(imageOption.maxWidth) %}
-    {% endfor %}
-    {% set largestSize = imageSizes|last %}
-    {% if largestSize|length > 0 %}
-        {% do image.resize(largestSize.maxWidth ) %}
-    {% endif %}
-{% endmacro %}
-
-
 {% if image %}
-    {% set fullWidthImageSizes = _core.theme.settings.blockImageFullWidthSizes|sort_by_key("maxWidth") %}
-    {% set largeWidthImageSizes = _core.theme.settings.blockImageLargeWidthSizes|sort_by_key("maxWidth") %}
-    {% set mediumWidthImageSizes = _core.theme.settings.blockImageMediumWidthSizes|sort_by_key("maxWidth") %}
-    {% set smallWidthImageSizes = _core.theme.settings.blockImageSmallWidthSizes|sort_by_key("maxWidth") %}
-
-    {% set image.loading = 'lazy' %}
-
-    {% if imageSize == 'full' %}
-        {% set image.class = 'w-1-1' %}
-        {{ _self.doImageSizes(image, fullWidthImageSizes) }}
-    {% elseif imageSize == 'large' || imageSize is not defined %}
-        {{ _self.doImageSizes(image, largeWidthImageSizes) }}
-    {% elseif imageSize == 'medium' %}
-        {{ _self.doImageSizes(image, mediumWidthImageSizes) }}
-    {% elseif imageSize == 'small' %}
-        {{ _self.doImageSizes(image, smallWidthImageSizes) }}
-    {% endif %}
-
-    {% do image.alt.default(caption) %}
     {% do image.lazy() %}
-
-    {# Setup caption #}
-    {% if caption %}
-        {% set caption = '<div class="ImageCaption">' ~ caption ~ '</div>' %}
-    {% endif %}
-
-    {# Setup the image #}
-    {% set imageContent = image.tag %}
-    {% if link %}
-        {% set link.content = image.tag %}
-        {% set imageContent = link.tag %}
-    {% endif %}
-
-    {# Display the image based on alignment #}
+    {% do image.alt.default(image.caption) %}
     {% set class = 'ImageWrapper' %}
-    {% if bottomMargin == 'none' %}
-        {% set class = class ~ ' mb-0' %}
-    {% endif %}
-    {% if alignment == 'center' %}
-        {% set class = class ~ ' ImageWrapper--center' %}
-    {% elseif alignment == 'left' %}
-        {% set class = class ~ ' ImageWrapper--left' %}
-    {% elseif alignment == 'right' %}
-        {% set class = class ~ ' ImageWrapper--right' %}
-    {% else %}
-        {% set class = class ~ ' ImageWrapper--default' %}
-    {% endif %}
-    <div class="{{ class}}{{ macros.blockMargin(margin) }}">{{ imageContent}}{{ caption }}</div>
+    {% set class =  class ~ (image.alignment ? ' ImageWrapper--' ~ image.alignment : ' ImageWrapper--default') %}
+    <div class="{{ class}}{{ macros.blockMargin(margin) }}">
+        {% if image.url %}
+            {{ image.url.tag }}
+        {% else %}
+            {{ image.tag}}
+        {% endif %}
+        {% if image.caption %}
+            <div class="ImageCaption"> {{ image.caption }}</div>
+        {% endif %}
+    </div>
 {% endif %}
