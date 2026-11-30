@@ -1,19 +1,15 @@
 {# Macro to build an accessible icon with a title #}
-{% macro iconImg(icon, title, class) %}
-    {% apply spaceless %}
-        {% set class = (class ~ ' Icon')|trim %}
-        {% set id = 'iconTitle-' ~ random_string(6) %}
-        <svg class="{{ class }}" role="img" aria-labelledby="{{ id }}" focusable="false"><title id="{{ id }}">{{ title }}</title><use xlink:href="#icon-{{ icon }}" /></svg>
-    {% endapply %}
-{% endmacro %}
+{%- macro iconImg(icon, title, class) -%}
+    {% set class = (class ~ ' Icon')|trim %}
+    {% set id = 'iconTitle-' ~ random_string(6) %}
+    <svg class="{{ class }}" role="img" aria-labelledby="{{ id }}" focusable="false"><title id="{{ id }}">{{ title }}</title><use xlink:href="#icon-{{ icon }}" /></svg>
+{%- endmacro -%}
 
 {# Macro to build an icon that should be hidden from screen readers #}
-{% macro iconAriaHidden(icon, class) %}
-    {% apply spaceless %}
-        {% set class = (class ~ ' Icon')|trim %}
-        <svg class="{{ class }}" aria-hidden="true" focusable="false"><use xlink:href="#icon-{{ icon }}" /></svg>
-    {% endapply %}
-{% endmacro %}
+{%- macro iconAriaHidden(icon, class) -%}
+    {% set class = (class ~ ' Icon')|trim %}
+    <svg class="{{ class }}" aria-hidden="true" focusable="false"><use xlink:href="#icon-{{ icon }}" /></svg>
+{%- endmacro -%}
 
 {#
  # Macro to build the play/pause toggle for a video that auto plays without the native
@@ -21,15 +17,13 @@
  # - videoId: The id of the video element the button controls
  # - class: Extra classes for the button
 #}
-{% macro videoToggle(videoId, class) %}
-    {% apply spaceless %}
-        {% set class = (class ~ ' Video-toggle')|trim %}
-        <button type="button" class="{{ class }} js-videoToggle" data-video="{{ videoId }}" aria-controls="{{ videoId }}" data-state="playing" aria-label="Pause video" data-label-play="Play video" data-label-pause="Pause video">
-            {{ _self.iconAriaHidden('pause', 'Video-toggleIcon Video-toggleIcon--pause') }}
-            {{ _self.iconAriaHidden('play', 'Video-toggleIcon Video-toggleIcon--play') }}
-        </button>
-    {% endapply %}
-{% endmacro %}
+{%- macro videoToggle(videoId, class) -%}
+    {% set class = (class ~ ' Video-toggle')|trim %}
+    <button type="button" class="{{ class }} js-videoToggle" data-video="{{ videoId }}" aria-controls="{{ videoId }}" data-state="playing" aria-label="Pause video" data-label-play="Play video" data-label-pause="Pause video">
+        {{ _self.iconAriaHidden('pause', 'Video-toggleIcon Video-toggleIcon--pause') }}
+        {{ _self.iconAriaHidden('play', 'Video-toggleIcon Video-toggleIcon--play') }}
+    </button>
+{%- endmacro -%}
 
 {# Macro to load Splide #}
 {% macro loadSplide() %}
