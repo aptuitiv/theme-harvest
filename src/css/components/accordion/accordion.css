@@ -20,6 +20,17 @@
     border: none;
 }
 
+/* Optional <h2>/<h3> wrapper around the heading button. It adds semantics only, so strip the
+   global heading styles and let the button carry all of the visual styling. */
+.Accordion-headingTag {
+    color: inherit;
+    font: inherit;
+    letter-spacing: normal;
+    margin: 0;
+    padding: 0;
+    text-transform: none;
+}
+
 .Accordion-heading {
     align-items: center;
     background: var(--Accordion-heading-background);
@@ -38,6 +49,7 @@
     font-weight: var(--Accordion-heading-font-weight);
     letter-spacing: var(--Accordion-heading-letter-spacing);
     line-height: var(--Accordion-heading-line-height);
+    margin: 0;
     padding: var(--Accordion-heading-padding);
     text-align: var(--Accordion-heading-text-align);
     text-decoration: var(--Accordion-heading-text-decoration);
