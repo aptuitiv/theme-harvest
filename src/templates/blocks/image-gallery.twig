@@ -22,12 +22,12 @@
                                         {% endif %}
                                         {% do slide.image.crop({ar: aspectRatio, w: width, crop: slide.cropPosition ?? 'center'}) %}
                                     {% endif %}
-                                    {% do slide.image.alt|default(slide.title) %}
+                                    {% do slide.image.alt|default(slide.image.caption) %}
                                     {% do slide.image.lazy() %}
 
-                                    <a href="{{ lgImage.src }}" data-fslightbox data-type="image" data-caption="{{ slide.title }}" aria-label="View the image larger: {{ slide.title|default(slide.image.alt) }}">{{ slide.image.tag }}</a>
-                                    {% if slide.title %}
-                                        <div class="Slider-content">{{ slide.title }}</div>
+                                    <a href="{{ lgImage.src }}" data-fslightbox data-type="image" data-caption="{{ slide.image.caption }}" aria-label="View the image larger: {{ slide.image.caption|default(slide.image.alt) }}">{{ slide.image.tag }}</a>
+                                    {% if slide.image.caption %}
+                                        <div class="Slider-content">{{ slide.image.caption }}</div>
                                     {% endif %}
                                     {% endset %}
                                     <div class="Slider-wrapper">{{ content }}</div>
@@ -142,7 +142,7 @@
                 {% for image in images %}
                     {% set imageLink = image.image.src %}
                     {% set image.image.class = 'fit-cover w-100' %}
-                    {% do image.image.alt.default(image.title) %}
+                    {% do image.image.alt.default(image.image.caption) %}
                     {% if aspectRatio != 'Auto' %}
                         {% do image.image.resize({w: width, ar: aspectRatio, crop: true}) %}
                     {% else %}
@@ -150,14 +150,14 @@
                     {% endif %}
                     {% do image.image.lazy() %}
                     <div class="{{ class }}" data-ar="{{ aspectRatio }}">
-                        <a data-fslightbox data-type="image" class="block link-subtle" href="{{ imageLink }}" {{ image.title ? 'data-caption="' ~ image.title ~ '"' }} aria-label="View the image larger: {{ image.title|default(image.image.alt) }}">
+                        <a data-fslightbox data-type="image" class="block link-subtle" href="{{ imageLink }}" {{ image.image.caption ? 'data-caption="' ~ image.image.caption ~ '"' }} aria-label="View the image larger: {{ image.image.caption|default(image.image.alt) }}">
                             {% if aspectRatio != 'Auto' %}
                                 <span class="flex aspect-{{ aspectRatio|replace('x', '-') }}">{{ image.image.tag }}</span>
                             {% else %}
                                 {{ image.image.tag }}
                             {% endif %}
-                            {% if image.title %}
-                                <span class="mt-1 block text-center">{{ image.title }}</span>
+                            {% if image.image.caption %}
+                                <span class="mt-1 block text-center">{{ image.image.caption }}</span>
                             {% endif %}
                         </a>
                     </div>
