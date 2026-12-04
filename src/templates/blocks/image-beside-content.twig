@@ -7,8 +7,8 @@
 
 {# Optional caption #}
 {% set captionHtml = '' %}
-{% if caption is defined and caption %}
-    {% set captionHtml = '<div class="ImageCaption">' ~ caption ~ '</div>' %}
+{% if image.caption %}
+    {% set captionHtml = '<div class="ImageCaption">' ~ image.caption ~ '</div>' %}
 {% endif %}
 
 <div class="Container Container--pad{{ macros.blockMargin(margin) }}{{ macros.blockWidth(width) }}">
