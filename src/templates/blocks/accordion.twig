@@ -1,23 +1,37 @@
 {% if items|length > 0 %}
     {% import 'macros/macros' as macros %}
 
+    {#
+        FAQ structured data
+        FAQPage is a subtype of WebPage, so the page's existing JSON-LD WebPage entity (same @id) becomes
+        the FAQPage and each item is added as a Question in its mainEntity. Multiple FAQ accordion blocks
+        on the same page all add to that single FAQPage.
+    #}
+    {% if contentIsFaqs %}
+        {% do _page.jsonLd.webpage.setType('FAQPage') %}
+    {% endif %}
+
     {# Unique prefix so that each heading button can point to its content with aria-controls #}
     {% set accordionId = 'accordion-' ~ random_string(6) %}
     <div class="Container Container--pad{{ macros.blockMargin(margin) }}{{ macros.blockWidth(width) }}">
-        <div class="Accordion"{% if contentIsFaqs %} itemscope itemtype="https://schema.org/FAQPage"{% endif %}>
+        <div class="Accordion">
             {% for item in items %}
+                {% if contentIsFaqs %}
+                    {% set question = _page.jsonLd.create('Question') %}
+                    {% do question.setName(item.heading) %}
+                    {% do question.set('acceptedAnswer', {'@type': 'Answer', 'text': (item.content ~ '')|trim}) %}
+                    {% do _page.jsonLd.webpage.addMainEntity(question) %}
+                {% endif %}
                 {% set isOpen = expandFirstItem and loop.index == 1 %}
-                <div class="Accordion-item  js-accordion" data-collapsed="{% if isOpen %}no{% else %}initial{% endif %}"{% if contentIsFaqs %} itemscope itemprop="mainEntity" itemtype="https://schema.org/Question"{% endif %}>
+                <div class="Accordion-item  js-accordion" data-collapsed="{% if isOpen %}no{% else %}initial{% endif %}">
                     {% if headingTag in ['h2', 'h3'] %}<{{ headingTag }} class="Accordion-headingTag">{% endif %}
                     <button type="button" class="Accordion-heading js-accordionHeading" aria-expanded="{{ isOpen ? 'true' : 'false' }}" aria-controls="{{ accordionId }}-{{ loop.index }}">
-                        <span class="Accordion-title"{% if contentIsFaqs %} itemprop="name"{% endif %}>{{ item.heading }}</span>
+                        <span class="Accordion-title">{{ item.heading }}</span>
                         <span class="Accordion-icon" aria-hidden="true"></span>
                     </button>
                     {% if headingTag in ['h2', 'h3'] %}</{{ headingTag }}>{% endif %}
-                    <div class="Accordion-content clearfix last-child-sb-0 js-accordionContent" id="{{ accordionId }}-{{ loop.index }}"{% if contentIsFaqs %} itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer"{% endif %}>
-                        {% if contentIsFaqs %}<div itemprop="text">{% endif %}
+                    <div class="Accordion-content clearfix last-child-sb-0 js-accordionContent" id="{{ accordionId }}-{{ loop.index }}">
                         {{ item.content }}
-                        {% if contentIsFaqs %}</div>{% endif %}
                     </div>
                 </div>
             {% endfor %}
