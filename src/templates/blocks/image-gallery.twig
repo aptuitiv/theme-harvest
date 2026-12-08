@@ -19,7 +19,7 @@
                                 {% set lgImage = clone(image) %}
 
                                 {# Configure the image #}
-                                {% do image.class('w-100')
+                                {% do image.setClass('w-100')
                                     .default('alt', image.caption)
                                     .lazy()
                                 %}
@@ -157,7 +157,7 @@
                         {% set lgImage = clone(slide.image) %}
 
                         {# Configure the image #}
-                        {% do image.class('fit-cover w-100')
+                        {% do image.setClass('fit-cover w-100')
                             .default('alt', image.caption)
                             .lazy()
                         %}
