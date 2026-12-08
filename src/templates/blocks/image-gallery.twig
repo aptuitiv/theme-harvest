@@ -8,29 +8,36 @@
             <div class="Slider splide {{ class }}" role="group" aria-label="Image Slider">
                 <div class="splide__track">
                     <ul class="splide__list">
-                        {% for slide in images %}
-                            {% if slide.image %}
-                                <li class="splide__slide">
-                                    {% set content %}
-                                    {% set lgImage = clone(slide.image) %}
-                                    {% do lgImage.resize(1200, 1000) %}
-                                    {% set slide.image.class = 'w-100' %}
-                                    {% if aspectRatio != 'Auto' %}
-                                        {% set width = 1500 %}
-                                        {% if slidesPerPage|int > 1 %}
-                                            {% set width = width / slidesPerPage|int %}
-                                        {% endif %}
-                                        {% do slide.image.crop({ar: aspectRatio, w: width, crop: slide.cropPosition ?? 'center'}) %}
-                                    {% endif %}
-                                    {% do slide.image.alt|default(slide.image.caption) %}
-                                    {% do slide.image.lazy() %}
+                        {% for img in images %}
+                            {% if img.image %}
+                                {% set image = img.image %}
 
-                                    <a href="{{ lgImage.src }}" data-fslightbox data-type="image" data-caption="{{ slide.image.caption }}" aria-label="View the image larger: {{ slide.image.caption|default(slide.image.alt) }}">{{ slide.image.tag }}</a>
-                                    {% if slide.image.caption %}
-                                        <div class="Slider-content">{{ slide.image.caption }}</div>
-                                    {% endif %}
-                                    {% endset %}
-                                    <div class="Slider-wrapper">{{ content }}</div>
+                                {# fieldSize holds the image size data that was selected in the admin. In this case, the aspect ratio size that was selected. #}
+                                {% set fieldSize = image.fieldSizeData %}
+
+                                {# Get a clone of the image to use for the large version of the image. We want to get this before the width is set on the image. #}
+                                {% set lgImage = clone(image) %}
+
+                                {# Configure the image #}
+                                {% do image.class('w-100')
+                                    .default('alt', image.caption)
+                                    .lazy()
+                                %}
+
+                                {# Resize the slide image #}
+                                {% set width = 1500 %}
+                                {% if slidesPerPage|int > 1 %}
+                                    {% set width = width / slidesPerPage|int %}
+                                {% endif %}
+                                {% do image.modifyFieldSize({w: width}) %}
+
+                                <li class="splide__slide">
+                                    <div class="Slider-wrapper">
+                                        <a href="{{ lgImage.src }}" data-fslightbox data-type="image" data-caption="{{ image.caption }}" aria-label="View the image larger: {{ image.caption|default(image.alt) }}">{{ image.tag }}</a>
+                                        {% if image.caption %}
+                                            <div class="Slider-content">{{ image.caption }}</div>
+                                        {% endif %}
+                                    </div>
                                 </li>
                             {% endif %}
                         {% endfor %}
@@ -139,28 +146,33 @@
 
         <div class="{{ macros.blockMargin(margin) }}{{ macros.blockWidth(width, true) }}">
             <div class="ImageGallery grid {{ ncClass }}">
-                {% for image in images %}
-                    {% set imageLink = image.image.src %}
-                    {% set image.image.class = 'fit-cover w-100' %}
-                    {% do image.image.alt.default(image.image.caption) %}
-                    {% if aspectRatio != 'Auto' %}
-                        {% do image.image.resize({w: width, ar: aspectRatio, crop: true}) %}
-                    {% else %}
-                        {% do image.image.resize(width) %}
+                {% for img in images %}
+                    {% if img.image %}
+                        {% set image = img.image %}
+
+                        {# fieldSize holds the image size data that was selected in the admin. In this case, the aspect ratio size that was selected. #}
+                        {% set fieldSize = image.fieldSizeData %}
+
+                        {# Get a clone of the image to use for the large version of the image. We want to get this before the width is set on the image. #}
+                        {% set lgImage = clone(slide.image) %}
+
+                        {# Configure the image #}
+                        {% do image.class('fit-cover w-100')
+                            .default('alt', image.caption)
+                            .lazy()
+                        %}
+                        {# Set the width to crop the image at with it's aspect ratio #}
+                        {% do image.modifyFieldSize({w: width}) %}
+
+                        <div class="{{ class }}">
+                            <a data-fslightbox data-type="image" class="block link-subtle" href="{{ lgImage.src }}" {{ image.caption ? 'data-caption="' ~ image.caption ~ '"' }} aria-label="View the image larger: {{ image.caption|default(image.alt) }}">
+                                <span class="flex"{% if size.aspectRatio %} style="{{ size.aspectRatioCss.css }}"{% endif %}>{{ image.tag }}</span>
+                                {% if image.caption %}
+                                    <span class="mt-1 block text-center">{{ image.caption }}</span>
+                                {% endif %}
+                            </a>
+                        </div>
                     {% endif %}
-                    {% do image.image.lazy() %}
-                    <div class="{{ class }}" data-ar="{{ aspectRatio }}">
-                        <a data-fslightbox data-type="image" class="block link-subtle" href="{{ imageLink }}" {{ image.image.caption ? 'data-caption="' ~ image.image.caption ~ '"' }} aria-label="View the image larger: {{ image.image.caption|default(image.image.alt) }}">
-                            {% if aspectRatio != 'Auto' %}
-                                <span class="flex aspect-{{ aspectRatio|replace('x', '-') }}">{{ image.image.tag }}</span>
-                            {% else %}
-                                {{ image.image.tag }}
-                            {% endif %}
-                            {% if image.image.caption %}
-                                <span class="mt-1 block text-center">{{ image.image.caption }}</span>
-                            {% endif %}
-                        </a>
-                    </div>
                 {% endfor %}
             </div>
         </div>
