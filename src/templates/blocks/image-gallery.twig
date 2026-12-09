@@ -43,15 +43,9 @@
                                 %}
 
                                 {# Set image srcsizes #}
-                                {% if fieldSize and fieldSize.aspectRatio %}
-                                    {% for w in imageSizes %}
-                                        {% do image.addSrcSet(w ~ 'w', {w: w, ar: fieldSize.aspectRatio.ratioX, crop: image.cropPosition ?: true}) %}
-                                    {% endfor %}
-                                {% else %}
-                                    {% for w in imageSizes %}
-                                        {% do image.addSrcSet(w ~ 'w', {w: w}) %}
-                                    {% endfor %}
-                                {% endif %}
+                                {% for w in imageSizes %}
+                                    {% do image.addSrcSet(w ~ 'w').modifyFieldSizeShape({w: w}) %}
+                                {% endfor %}
                                 {% do image.set('sizes', slideSizes) %}
 
                                 {# Resize the slide image #}
@@ -170,15 +164,9 @@
                         %}
 
                         {# Set image srcsizes #}
-                        {% if fieldSize and fieldSize.aspectRatio %}
-                            {% for w in imageSizes %}
-                                {% do image.addSrcSet(w ~ 'w', {w: w, ar: fieldSize.aspectRatio.ratioX, crop: image.cropPosition ?: true}) %}
-                            {% endfor %}
-                        {% else %}
-                            {% for w in imageSizes %}
-                                {% do image.addSrcSet(w ~ 'w', {w: w}) %}
-                            {% endfor %}
-                        {% endif %}
+                        {% for w in imageSizes %}
+                            {% do image.addSrcSet(w ~ 'w').modifyFieldSizeShape({w: w}) %}
+                        {% endfor %}
                         {% do image.set('sizes', 'auto') %}
 
                         {# Set the width to crop the image at with it's aspect ratio #}
