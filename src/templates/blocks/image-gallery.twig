@@ -3,6 +3,9 @@
 
     {% set imageSizes = [400, 600, 800, 1000, 1200] %}
 
+    {# Max width of the image shown in the lightbox. Keeps it from being the full size original. #}
+    {% set lightboxWidth = 2000 %}
+
     {% if displayAs == 'slider' %}
         {# DISPLAY AS A SLIDER #}
 
@@ -33,8 +36,9 @@
                                 {# fieldSize holds the image size data that was selected in the admin. In this case, the aspect ratio size that was selected. #}
                                 {% set fieldSize = image.fieldSizeData %}
 
-                                {# Get a clone of the image to use for the large version of the image. We want to get this before the width is set on the image. #}
+                                {# Get a clone of the image to use for the large version of the image in the lightbox. We want to get this before the width is set on the image. #}
                                 {% set lgImage = clone(image) %}
+                                {% do lgImage.modifyFieldSize({w: lightboxWidth}) %}
 
                                 {# Configure the image #}
                                 {% do image.setClass('w-100')
@@ -154,8 +158,9 @@
                         {# fieldSize holds the image size data that was selected in the admin. In this case, the aspect ratio size that was selected. #}
                         {% set fieldSize = image.fieldSizeData %}
 
-                        {# Get a clone of the image to use for the large version of the image. We want to get this before the width is set on the image. #}
+                        {# Get a clone of the image to use for the large version of the image in the lightbox. We want to get this before the width is set on the image. #}
                         {% set lgImage = clone(image) %}
+                        {% do lgImage.modifyFieldSize({w: lightboxWidth}) %}
 
                         {# Configure the image #}
                         {% do image.setClass('fit-cover w-100')
