@@ -1,8 +1,26 @@
 {% if images %}
     {% import 'macros/macros' as macros %}
 
+    {% set imageSizes = [400, 600, 800, 1000, 1200] %}
+
     {% if displayAs == 'slider' %}
         {# DISPLAY AS A SLIDER #}
+
+        {# Calculate the width of the slider images #}
+        {% set slidesPerPage = max(slidesPerPage|int, 1) %}
+        {% set slideSizes = [
+            '(max-width: 576px) 100vw',
+            '(max-width: 768px) ' ~ (100 / min(slidesPerPage, 2))|round(0, 'ceil') ~ 'vw',
+            '(max-width: 1024px) ' ~ (100 / min(slidesPerPage, 3))|round(0, 'ceil') ~ 'vw',
+            '(max-width: 1280px) ' ~ (100 / min(slidesPerPage, 4))|round(0, 'ceil') ~ 'vw',
+            (100 / slidesPerPage)|round(0, 'ceil') ~ 'vw'
+        ]|join(', ') %}
+
+        {% set imageWidth = 1500 %}
+        {% if slidesPerPage > 1 %}
+            {% set imageWidth = imageWidth / slidesPerPage %}
+        {% endif %}
+
         <div class="{{ macros.blockMargin(margin) }}{{ macros.blockWidth(width, true) }}">
             {% set class = 'js-imageSlider--' ~ random_string() %}
             <div class="Slider splide {{ class }}" role="group" aria-label="Image Slider">
@@ -24,12 +42,20 @@
                                     .lazy()
                                 %}
 
-                                {# Resize the slide image #}
-                                {% set width = 1500 %}
-                                {% if slidesPerPage|int > 1 %}
-                                    {% set width = width / slidesPerPage|int %}
+                                {# Set image srcsizes #}
+                                {% if fieldSize and fieldSize.aspectRatio %}
+                                    {% for w in imageSizes %}
+                                        {% do image.addSrcSet(w ~ 'w', {w: w, ar: fieldSize.aspectRatio.ratioX, crop: image.cropPosition ?: true}) %}
+                                    {% endfor %}
+                                {% else %}
+                                    {% for w in imageSizes %}
+                                        {% do image.addSrcSet(w ~ 'w', {w: w}) %}
+                                    {% endfor %}
                                 {% endif %}
-                                {% do image.modifyFieldSize({w: width}) %}
+                                {% do image.set('sizes', slideSizes) %}
+
+                                {# Resize the slide image #}
+                                {% do image.modifyFieldSize({w: imageWidth}) %}
 
                                 <li class="splide__slide">
                                     <div class="Slider-wrapper">
@@ -79,73 +105,54 @@
     {% else %}
         {# DISPLAY AS A GRID #}
 
-        {# Max width for the images #}
-        {% set width = 800 %}
+        {% set gridConfig = {
+            class: 'col-1-1',
+            imageWidth: 800,
+            ncClass: 'nc-1',
+        } %}
 
         {# Set the image classes based on the number of images #}
         {% set count = numberOfImages == 'Auto' ? images|length : numberOfImages %}
-            {% if count == null %}
-        {% set count = images|length %}
+        {% if count == null %}
+            {% set count = images|length %}
         {% endif %}
 
-        {% set class = "col-1-1" %}
-        {% set ncClass = "nc-1" %}
+        {# Set the grid config for the number of columns #}
+        {% set grid2 = {imageWidth: 800, class: 'col-1-1 col-1-2-lg', ncClass: 'nc-1 nc-2-lg'} %}
+        {% set grid3 = {imageWidth: 500, class: 'col-1-1 col-1-2-md col-1-3-lg', ncClass: 'nc-1 nc-2-md nc-3-lg'} %}
+        {% set grid4 = {imageWidth: 400, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-4-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-4-lg'   } %}
+        {% set grid5 = {imageWidth: 300, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-5-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-5-lg'} %}
+        {% set grid6 = {imageWidth: 250, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-6-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-6-lg'} %}
 
-        {% set count6 = {width: 250, class: class ~ ' col-1-2-sm col-1-3-md col-1-6-lg'} %}
-        {% set count5 = {width: 300, class: class ~ ' col-1-2-sm col-1-3-md col-1-5-lg'} %}
-        {% set count4 = {width: 400, class: class ~ ' col-1-2-sm col-1-3-md col-1-4-lg'} %}
-        {% set count3 = {width: 500, class: class ~ ' col-1-2-md col-1-3-lg'} %}
-        {% set count2 = {width: 800, class: class ~ '  col-1-2-lg'} %}
-            {% if count == 6 %}
-            {% set class = count6.class %}
-            {% set width = count6.width %}
-            {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-6-lg" %}
-        {% elseif count == 5 %}
-            {% set class = count5.class %}
-            {% set width = count5.width %}
-            {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-5-lg" %}
-        {% elseif count == 4 %}
-            {% set class = count4.class %}
-            {% set width = count4.width %}
-            {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-4-lg" %}
+        {# Set the grid config based on the number of images #}
+        {% if count == 2 %}
+            {% set gridConfig = grid2 %}
         {% elseif count == 3 %}
-            {% set class = count3.class %}
-            {% set width = count3.width %}
-            {% set ncClass = "nc-1 nc-2-md nc-3-lg" %}
-        {% elseif count == 2 %}
-            {% set class = count2.class %}
-            {% set width = count2.width %}
-            {% set ncClass = "nc-1 nc-2-lg" %}
+            {% set gridConfig = grid3 %}
+        {% elseif count == 4 %}
+            {% set gridConfig = grid4 %}
+        {% elseif count == 5 %}
+            {% set gridConfig = grid5 %}
+        {% elseif count == 6 %}
+            {% set gridConfig = grid6 %}
         {% elseif numberOfColumns == 'Auto' %}
             {% if count % 6 == 0 %}
-                {% set class = count6.class %}
-                {% set width = count6.width %}
-                {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-6-lg" %}
+                {% set gridConfig = grid6 %}
             {% elseif count % 5 == 0 %}
-                {% set class = count5.class %}
-                {% set width = count5.width %}
-                {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-5-lg" %}
+                {% set gridConfig = grid5 %}
             {% elseif count % 4 == 0 %}
-                {% set class = count4.class %}
-                {% set width = count4.width %}
-                {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-4-lg" %}
+                {% set gridConfig = grid4 %}
             {% elseif count % 3 == 0 %}
-                {% set class = count3.class %}
-                {% set width = count3.width %}
-                {% set ncClass = "nc-1 nc-2-md nc-3-lg" %}
+                {% set gridConfig = grid3 %}
             {% elseif count % 2 == 0 %}
-                {% set class = count2.class %}
-                {% set width = count2.width %}
-                {% set ncClass = "nc-1 nc-2-lg" %}
+                {% set gridConfig = grid2 %}
             {% elseif count > 6 %}
-                {% set class = count4.class %}
-                {% set width = count4.width %}
-                {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-4-lg" %}
+                {% set gridConfig = grid4 %}
             {% endif %}
         {% endif %}
 
         <div class="{{ macros.blockMargin(margin) }}{{ macros.blockWidth(width, true) }}">
-            <div class="ImageGallery grid {{ ncClass }}">
+            <div class="ImageGallery grid {{ gridConfig.ncClass }}">
                 {% for img in images %}
                     {% if img.image %}
                         {% set image = img.image %}
@@ -154,19 +161,32 @@
                         {% set fieldSize = image.fieldSizeData %}
 
                         {# Get a clone of the image to use for the large version of the image. We want to get this before the width is set on the image. #}
-                        {% set lgImage = clone(slide.image) %}
+                        {% set lgImage = clone(image) %}
 
                         {# Configure the image #}
                         {% do image.setClass('fit-cover w-100')
                             .default('alt', image.caption)
                             .lazy()
                         %}
-                        {# Set the width to crop the image at with it's aspect ratio #}
-                        {% do image.modifyFieldSize({w: width}) %}
 
-                        <div class="{{ class }}">
+                        {# Set image srcsizes #}
+                        {% if fieldSize and fieldSize.aspectRatio %}
+                            {% for w in imageSizes %}
+                                {% do image.addSrcSet(w ~ 'w', {w: w, ar: fieldSize.aspectRatio.ratioX, crop: image.cropPosition ?: true}) %}
+                            {% endfor %}
+                        {% else %}
+                            {% for w in imageSizes %}
+                                {% do image.addSrcSet(w ~ 'w', {w: w}) %}
+                            {% endfor %}
+                        {% endif %}
+                        {% do image.set('sizes', 'auto') %}
+
+                        {# Set the width to crop the image at with it's aspect ratio #}
+                        {% do image.modifyFieldSize({w: gridConfig.imageWidth}) %}
+
+                        <div class="{{ gridConfig.class }}">
                             <a data-fslightbox data-type="image" class="block link-subtle" href="{{ lgImage.src }}" {{ image.caption ? 'data-caption="' ~ image.caption ~ '"' }} aria-label="View the image larger: {{ image.caption|default(image.alt) }}">
-                                <span class="flex"{% if size.aspectRatio %} style="{{ size.aspectRatioCss.css }}"{% endif %}>{{ image.tag }}</span>
+                                <span class="flex"{% if fieldSize.aspectRatio %} style="{{ fieldSize.aspectRatioCss.css }}"{% endif %}>{{ image.tag }}</span>
                                 {% if image.caption %}
                                     <span class="mt-1 block text-center">{{ image.caption }}</span>
                                 {% endif %}
