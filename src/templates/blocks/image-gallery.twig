@@ -21,7 +21,7 @@
 
         {% set imageWidth = 1500 %}
         {% if slidesPerPage > 1 %}
-            {% set imageWidth = imageWidth / slidesPerPage %}
+            {% set imageWidth = (imageWidth / slidesPerPage)|round %}
         {% endif %}
 
         <div class="{{ macros.blockMargin(margin) }}{{ macros.blockWidth(width, true) }}">
