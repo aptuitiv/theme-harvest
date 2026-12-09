@@ -107,6 +107,7 @@
             class: 'col-1-1',
             imageWidth: 800,
             ncClass: 'nc-1',
+            sizes: '100vw',
         } %}
 
         {# Set the image classes based on the number of images #}
@@ -115,12 +116,15 @@
             {% set count = images|length %}
         {% endif %}
 
-        {# Set the grid config for the number of columns #}
-        {% set grid2 = {imageWidth: 800, class: 'col-1-1 col-1-2-lg', ncClass: 'nc-1 nc-2-lg'} %}
-        {% set grid3 = {imageWidth: 500, class: 'col-1-1 col-1-2-md col-1-3-lg', ncClass: 'nc-1 nc-2-md nc-3-lg'} %}
-        {% set grid4 = {imageWidth: 400, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-4-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-4-lg'   } %}
-        {% set grid5 = {imageWidth: 300, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-5-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-5-lg'} %}
-        {% set grid6 = {imageWidth: 250, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-6-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-6-lg'} %}
+        {#
+            Set the grid config for the number of columns
+            "sizes" matches the column classes at the Cacao breakpoints: sm 576px, md 768px, lg 1024px
+        #}
+        {% set grid2 = {imageWidth: 800, class: 'col-1-1 col-1-2-lg', ncClass: 'nc-1 nc-2-lg', sizes: '(min-width: 1024px) 50vw, 100vw'} %}
+        {% set grid3 = {imageWidth: 500, class: 'col-1-1 col-1-2-md col-1-3-lg', ncClass: 'nc-1 nc-2-md nc-3-lg', sizes: '(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw'} %}
+        {% set grid4 = {imageWidth: 400, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-4-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-4-lg', sizes: '(min-width: 1024px) 25vw, (min-width: 768px) 34vw, (min-width: 576px) 50vw, 100vw'} %}
+        {% set grid5 = {imageWidth: 300, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-5-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-5-lg', sizes: '(min-width: 1024px) 20vw, (min-width: 768px) 34vw, (min-width: 576px) 50vw, 100vw'} %}
+        {% set grid6 = {imageWidth: 250, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-6-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-6-lg', sizes: '(min-width: 1024px) 17vw, (min-width: 768px) 34vw, (min-width: 576px) 50vw, 100vw'} %}
 
         {# Set the grid config based on the number of images #}
         {% if count == 2 %}
@@ -172,7 +176,8 @@
                         {% for w in imageSizes %}
                             {% do image.addSrcSet(w ~ 'w').modifyFieldSizeShape({w: w}) %}
                         {% endfor %}
-                        {% do image.set('sizes', 'auto') %}
+                        {# "auto" uses the rendered width where it's supported. Other browsers use the grid's sizes. #}
+                        {% do image.set('sizes', 'auto, ' ~ gridConfig.sizes) %}
 
                         {# Set the width to crop the image at with its aspect ratio #}
                         {% do image.modifyFieldSize({w: gridConfig.imageWidth}) %}
