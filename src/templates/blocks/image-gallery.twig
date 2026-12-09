@@ -186,7 +186,8 @@
 
                         <div class="{{ gridConfig.class }}">
                             <a data-fslightbox data-type="image" class="block link-subtle" href="{{ lgImage.src }}" {{ image.caption ? 'data-caption="' ~ image.caption ~ '"' }} aria-label="View the image larger: {{ image.caption|default(image.alt) }}">
-                                <span class="flex"{% if fieldSize.aspectRatio %} style="{{ fieldSize.aspectRatioCss.css }}"{% endif %}>{{ image.tag }}</span>
+                                {# Give the span an aspect ratio style if the image isn't displayed at it's original size #}
+                                <span class="flex"{% if fieldSize and not fieldSize.isOriginalSize %} style="{{ fieldSize.aspectRatioCss.css }}"{% endif %}>{{ image.tag }}</span>
                                 {% if image.caption %}
                                     <span class="mt-1 block text-center">{{ image.caption }}</span>
                                 {% endif %}
