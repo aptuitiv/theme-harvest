@@ -80,13 +80,13 @@
                         perPage     : {{ slidesPerPage }},
                         breakpoints: {
                             1280: {
-                                perPage: {{ slidesPerPage|int < 4 ? slidesPerPage : 4 }}
+                                perPage: {{ slidesPerPage < 4 ? slidesPerPage : 4 }}
                             },
                             1024: {
-                                perPage: {{ slidesPerPage|int < 3 ? slidesPerPage : 3 }}
+                                perPage: {{ slidesPerPage < 3 ? slidesPerPage : 3 }}
                             },
                             768: {
-                                perPage: {{ slidesPerPage|int < 2 ? slidesPerPage : 2 }}
+                                perPage: {{ slidesPerPage < 2 ? slidesPerPage : 2 }}
                             },
                             576: {
                                 perPage: 1
