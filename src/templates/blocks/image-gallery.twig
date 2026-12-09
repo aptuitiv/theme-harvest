@@ -53,7 +53,7 @@
 
                                 <li class="splide__slide">
                                     <div class="Slider-wrapper">
-                                        <a href="{{ lgImage.src }}" data-fslightbox data-type="image" data-caption="{{ image.caption }}" aria-label="View the image larger: {{ image.caption|default(image.alt) }}">{{ image.tag }}</a>
+                                        <a href="{{ lgImage.src }}" data-fslightbox data-type="image"{% if image.caption %} data-caption="{{ image.caption }}"{% endif %} aria-label="View the image larger: {{ image.caption|default(image.alt) }}">{{ image.tag }}</a>
                                         {% if image.caption %}
                                             <div class="Slider-content">{{ image.caption }}</div>
                                         {% endif %}
