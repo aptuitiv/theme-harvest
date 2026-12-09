@@ -42,7 +42,7 @@
                                     .lazy()
                                 %}
 
-                                {# Set image srcsizes #}
+                                {# Set image srcset sizes #}
                                 {% for w in imageSizes %}
                                     {% do image.addSrcSet(w ~ 'w').modifyFieldSizeShape({w: w}) %}
                                 {% endfor %}
@@ -163,13 +163,13 @@
                             .lazy()
                         %}
 
-                        {# Set image srcsizes #}
+                        {# Set image srcset sizes #}
                         {% for w in imageSizes %}
                             {% do image.addSrcSet(w ~ 'w').modifyFieldSizeShape({w: w}) %}
                         {% endfor %}
                         {% do image.set('sizes', 'auto') %}
 
-                        {# Set the width to crop the image at with it's aspect ratio #}
+                        {# Set the width to crop the image at with its aspect ratio #}
                         {% do image.modifyFieldSize({w: gridConfig.imageWidth}) %}
 
                         <div class="{{ gridConfig.class }}">
