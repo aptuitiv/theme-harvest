@@ -48,7 +48,7 @@
 
                                 {# Resize the slide image and set the srcset sizes #}
                                 {% do image.modifyFieldSize({w: imageWidth, widths: imageSizes}) %}
-                                {% do image.set('sizes', slideSizes) %}
+                                {% do image.setSizes(slideSizes) %}
 
                                 <li class="splide__slide">
                                     <div class="Slider-wrapper">
@@ -171,7 +171,7 @@
                         {% do image.modifyFieldSize({w: gridConfig.imageWidth, widths: imageSizes}) %}
 
                         {# "auto" uses the rendered width where it's supported. Other browsers use the grid's sizes. #}
-                        {% do image.set('sizes', 'auto, ' ~ gridConfig.sizes) %}
+                        {% do image.setSizes('auto, ' ~ gridConfig.sizes) %}
 
                         <div class="{{ gridConfig.class }}">
                             <a data-fslightbox data-type="image" class="block link-subtle" href="{{ lgImage.src }}" {{ image.caption ? 'data-caption="' ~ image.caption ~ '"' }} aria-label="View the image larger: {{ image.caption|default(image.alt) }}">
