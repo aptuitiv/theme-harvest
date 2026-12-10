@@ -38,7 +38,7 @@
 
                                 {# Get a clone of the image to use for the large version of the image in the lightbox. We want to get this before the width is set on the image. #}
                                 {% set lgImage = clone(image) %}
-                                {% do lgImage.modifyFieldSize({w: lightboxWidth}) %}
+                                {% do lgImage.removeFieldSize().resize(lightboxWidth) %}
 
                                 {# Configure the image #}
                                 {% do image.setClass('w-100')
@@ -159,7 +159,7 @@
 
                         {# Get a clone of the image to use for the large version of the image in the lightbox. We want to get this before the width is set on the image. #}
                         {% set lgImage = clone(image) %}
-                        {% do lgImage.modifyFieldSize({w: lightboxWidth}) %}
+                        {% do lgImage.removeFieldSize().resize(lightboxWidth) %}
 
                         {# Configure the image #}
                         {% do image.setClass('fit-cover w-100')
