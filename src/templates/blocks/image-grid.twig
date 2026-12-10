@@ -1,10 +1,12 @@
 {% if images|first.image %}
     {% import 'macros/macros' as macros %}
 
-    {# Set the image aspect ratio #}
-    {% if imageAspectRatio == 'Site default' %}
-        {% set imageAspectRatio = _core.theme.settings.blockImageGridDefaultAspectRatio %}
-    {% endif %}
+    {# The srcset widths for the images #}
+    {% set imageSizes = [400, 600, 800, 1000, 1200] %}
+
+    {# Max width of the image shown in the lightbox. Keeps it from being the full size original. #}
+    {% set lightboxWidth = 2000 %}
+
     {# Set the image classes based on the number of columns #}
     {% set count = _core.theme.settings.blockImageGridDefaultNumColumns %}
     {% if numColumns not in ['Auto', 'Site default'] %}
@@ -16,49 +18,47 @@
         {% set count = images|length %}
     {% endif %}
 
-    {% set ncClass = "nc-1" %}
-    {% set class = "col-1-1" %}
+    {% set gridConfig = {
+        class: 'col-1-1',
+        imageWidth: 800,
+        ncClass: 'nc-1',
+        sizes: '100vw',
+    } %}
 
-    {% set count6 = {class: class ~ ' col-1-2-sm col-1-3-md col-1-6-lg'} %}
-    {% set count5 = {class: class ~ ' col-1-2-sm col-1-3-md col-1-5-lg'} %}
-    {% set count4 = {class: class ~ ' col-1-2-sm col-1-3-md col-1-4-lg'} %}
-    {% set count3 = {class: class ~ ' col-1-2-md col-1-3-lg'} %}
-    {% set count2 = {class: class ~ '  col-1-2-lg'} %}
+    {#
+        Set the grid config for the number of columns
+        "sizes" matches the column classes at the Cacao breakpoints: sm 576px, md 768px, lg 1024px
+    #}
+    {% set grid2 = {imageWidth: 800, class: 'col-1-1 col-1-2-lg', ncClass: 'nc-1 nc-2-lg', sizes: '(min-width: 1024px) 50vw, 100vw'} %}
+    {% set grid3 = {imageWidth: 500, class: 'col-1-1 col-1-2-md col-1-3-lg', ncClass: 'nc-1 nc-2-md nc-3-lg', sizes: '(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw'} %}
+    {% set grid4 = {imageWidth: 400, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-4-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-4-lg', sizes: '(min-width: 1024px) 25vw, (min-width: 768px) 34vw, (min-width: 576px) 50vw, 100vw'} %}
+    {% set grid5 = {imageWidth: 300, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-5-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-5-lg', sizes: '(min-width: 1024px) 20vw, (min-width: 768px) 34vw, (min-width: 576px) 50vw, 100vw'} %}
+    {% set grid6 = {imageWidth: 250, class: 'col-1-1 col-1-2-sm col-1-3-md col-1-6-lg', ncClass: 'nc-1 nc-2-sm nc-3-md nc-6-lg', sizes: '(min-width: 1024px) 17vw, (min-width: 768px) 34vw, (min-width: 576px) 50vw, 100vw'} %}
 
-    {% if count == 6 %}
-        {% set class = count6.class %}
-        {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-6-lg" %}
-    {% elseif count == 5 %}
-        {% set class = count5.class %}
-        {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-5-lg" %}
-    {% elseif count == 4 %}
-        {% set class = count4.class %}
-        {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-4-lg" %}
+    {# Set the grid config based on the number of columns #}
+    {% if count == 2 %}
+        {% set gridConfig = grid2 %}
     {% elseif count == 3 %}
-        {% set class = count3.class %}
-        {% set ncClass = "nc-1 nc-2-md nc-3-lg" %}
-    {% elseif count == 2 %}
-        {% set class = count2.class %}
-        {% set ncClass = "nc-1 nc-2-lg" %}
-    {% elseif numberOfImages == 'Auto' %}
+        {% set gridConfig = grid3 %}
+    {% elseif count == 4 %}
+        {% set gridConfig = grid4 %}
+    {% elseif count == 5 %}
+        {% set gridConfig = grid5 %}
+    {% elseif count == 6 %}
+        {% set gridConfig = grid6 %}
+    {% elseif numColumns == 'Auto' %}
         {% if count % 6 == 0 %}
-            {% set class = count6.class %}
-            {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-6-lg" %}
+            {% set gridConfig = grid6 %}
         {% elseif count % 5 == 0 %}
-            {% set class = count5.class %}
-            {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-5-lg" %}
+            {% set gridConfig = grid5 %}
         {% elseif count % 4 == 0 %}
-            {% set class = count4.class %}
-            {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-4-lg" %}
+            {% set gridConfig = grid4 %}
         {% elseif count % 3 == 0 %}
-            {% set class = count3.class %}
-            {% set ncClass = "nc-1 nc-2-md nc-3-md" %}
+            {% set gridConfig = grid3 %}
         {% elseif count % 2 == 0 %}
-            {% set class = count2.class %}
-            {% set ncClass = "nc-1 nc-2-lg" %}
+            {% set gridConfig = grid2 %}
         {% elseif count > 6 %}
-            {% set class = count4.class %}
-            {% set ncClass = "nc-1 nc-2-sm nc-3-md nc-4-lg" %}
+            {% set gridConfig = grid4 %}
         {% endif %}
     {% endif %}
 
@@ -103,41 +103,62 @@
             <div class="ImageGridItem-overlay"></div>
             <div class="ImageGridItem-overlayContent ImageGridItem-overlayContent--{{ positionSetting }}">
                 <div class="ImageGridItem-title{{ positionSetting|pascal }}">{{ column.title }}</div>
-                {% if column.hoverText %}
-                    <div class="ImageGridItem-hoverText">{{ column.hoverText }}</div>
-                {% endif %}
             </div>
         {% endif %}
     {% endmacro %}
 
     {# Build the image grid item #}
     <div class="{{ macros.blockMargin(margin) }}{{ macros.blockWidth(width, true) }}">
-        <div class="ImageGrid grid {{ ncClass }}">
+        <div class="ImageGrid grid {{ gridConfig.ncClass }}">
             {% for column in images %}
-                {% set hasLink = (linkType == 'link' and column.link) or linkType == 'lightbox' %}
-                {% set linkHref = linkType == 'lightbox' ? column.image.src : (column.link|url) %}
-                <div class="{{ class }}">
+                {# The image links to the page, or opens the lightbox if there's an image to show #}
+                {% set hasLink = (linkType == 'link' and column.link) or (linkType == 'lightbox' and column.image) %}
+                {#
+                    The title only links to a page. In lightbox mode only the image opens the lightbox. Every
+                    "data-fslightbox" link is its own slide, so a linked title would add the image to the lightbox again.
+                #}
+                {% set titleHasLink = linkType == 'link' and column.link %}
+                {% set linkHref = column.link|url %}
+                {% if linkType == 'lightbox' and column.image %}
+                    {#
+                        The lightbox shows the whole original image, not the field size's crop, capped at the lightbox width.
+                        It's a clone so that the changes to the grid image below don't affect it.
+                    #}
+                    {% set lgImage = clone(column.image) %}
+                    {% do lgImage.removeFieldSize().resize(lightboxWidth) %}
+                    {% set linkHref = lgImage.src %}
+                {% endif %}
+                <div class="{{ gridConfig.class }}">
                     <div class="ImageGridItem">
                         {% if column.title and titleTextPosition == 'above' %}
                             <div class="ImageGridItem-titleAbove">
-                                {% if hasLink %}
-                                    <a href="{{ linkHref }}" class="ImageGridItem-link"{% if linkType == 'lightbox' %} data-fslightbox data-type="image" data-caption="{{ column.title }}" aria-label="View the image larger: {{ column.title|default(column.image.alt) }}"{% endif %}>{{ column.title }}</a>
+                                {% if titleHasLink %}
+                                    <a href="{{ linkHref }}" class="ImageGridItem-link">{{ column.title }}</a>
                                 {% else %}
                                     {{ column.title }}
                                 {% endif %}
                             </div>
                         {% endif %}
                         {% if column.image %}
-                            {% set column.image.class = "w-100" %}
-                            {% do column.image.alt.default(column.title) %}
-                            {% do column.image.crop(imageAspectRatio) %}
-                            {% do column.image.lazy() %}
+                            {% set image = column.image %}
+
+                            {# Configure the image. "block" keeps an inline gap from showing below the image. #}
+                            {% do image.setClass('block w-100')
+                                .default('alt', column.title)
+                                .lazy()
+                            %}
+
+                            {# Set the width to crop the image at with its aspect ratio. Also set the srcset sizes #}
+                            {% do image.modifyFieldSize({w: gridConfig.imageWidth, widths: imageSizes}) %}
+
+                            {# "auto" uses the rendered width where it's supported. Other browsers use the grid's sizes. #}
+                            {% do image.setSizes('auto, ' ~ gridConfig.sizes) %}
 
                             <div class="ImageGridItem-image">
                                 {% if hasLink %}
                                     <a href="{{ linkHref }}" class="ImageGridItem-link"{% if linkType == 'lightbox' %} data-fslightbox data-type="image" data-caption="{{ column.title }}" aria-label="View the image larger: {{ column.title|default(column.image.alt) }}"{% endif %}>
                                 {% endif %}
-                                {{ column.image.tag }}
+                                {{ image.tag }}
                                 {{ _self.textOnImage(column, titleTextPosition) }}
                                 {% if hasLink %}
                                     </a>
@@ -146,8 +167,8 @@
                         {% endif %}
                         {% if column.title and titleTextPosition == 'below' %}
                             <div class="ImageGridItem-titleBelow">
-                                {% if hasLink %}
-                                    <a href="{{ linkHref }}" class="ImageGridItem-link"{% if linkType == 'lightbox' %} data-fslightbox data-type="image" data-caption="{{ column.title }}" aria-label="View the image larger: {{ column.title|default(column.image.alt) }}"{% endif %}>{{ column.title }}</a>
+                                {% if titleHasLink %}
+                                    <a href="{{ linkHref }}" class="ImageGridItem-link">{{ column.title }}</a>
                                 {% else %}
                                     {{ column.title }}
                                 {% endif %}

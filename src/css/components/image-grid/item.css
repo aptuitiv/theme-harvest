@@ -161,30 +161,6 @@
     top: 0;
 }
 
-.ImageGridItem-hoverText {
-    color: var(--ImageGridItem-hover-text-color, inherit);
-    display: inline-block;
-    font-family: var(--ImageGridItem-hover-text-font-family);
-    font-size: var(--ImageGridItem-hover-text-font-size, inherit);
-    font-style: var(--ImageGridItem-hover-text-font-style);
-    font-weight: var(--ImageGridItem-hover-text-font-weight);
-    height: 0;
-    letter-spacing: var(--ImageGridItem-hover-text-letter-spacing);
-    line-height: var(--ImageGridItem-hover-text-line-height, inherit);
-    margin: var(--ImageGridItem-hover-text-margin, 0);
-    opacity: 0;
-    padding: var(--ImageGridItem-hover-text-padding, 0);
-    text-align: var(--ImageGridItem-hover-text-text-align);
-    text-decoration: var(--ImageGridItem-hover-text-text-decoration);
-    text-transform: var(--ImageGridItem-hover-text-text-transform);
-    transition: all 0.3s ease-in-out;
-}
-
-.ImageGridItem:hover .ImageGridItem-hoverText {
-    height: auto;
-    opacity: 1;
-}
-
 /* ------------------------------------ *\
     Content below image
 \* ------------------------------------ */
