@@ -1081,7 +1081,7 @@
                             "label": "Padding around the content (right)",
                             "type": "padding",
                             "description": "The content grid column padding when the image is on the left and content on the right.",
-                            "defaultValue": "0 50px 0 0",
+                            "defaultValue": "0 0 0 50px",
                             "render": {
                                 "type": "css-head",
                                 "cssVariable": "--ImageBesideContent-content-padding-right"
@@ -1092,7 +1092,7 @@
                             "label": "Padding around the content (left)",
                             "type": "padding",
                             "description": "The content padding is when the image is on the right and content on the left.",
-                            "defaultValue": "0 0 0 50px",
+                            "defaultValue": "0 50px 0 0",
                             "render": {
                                 "type": "css-head",
                                 "cssVariable": "--ImageBesideContent-content-padding-left"
