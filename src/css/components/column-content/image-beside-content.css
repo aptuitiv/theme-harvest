@@ -1,0 +1,22 @@
+/* ===========================================================================
+    Image beside content block styles.
+=========================================================================== */
+
+/* @define ImageBesideContent */
+
+.ImageBesideContent-content {
+    padding: var(--ImageBesideContent-content-padding-small);
+    width: 100%;
+}
+
+@media (--m-lg) {
+    .ImageBesideContent-content--right {
+        padding: var(--ImageBesideContent-content-padding-right);
+    }
+}
+
+@media (--m-md) {
+    .ImageBesideContent-content--left {
+        padding: var(--ImageBesideContent-content-padding-left);
+    }
+}

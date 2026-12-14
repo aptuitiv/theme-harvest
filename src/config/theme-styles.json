@@ -1069,6 +1069,51 @@
             ]
         },
         {
+            "name": "Blocks - Image Beside Content",
+            "description": "Styles for the \"Image Beside Content\" block.",
+            "groups": [
+                {
+                    "name": "Grid styles",
+                    "description": "Styles for when the image and content are displayed in a grid.",
+                    "fields": [
+                        {
+                            "name": "blockImageBesideContentContentPaddingRight",
+                            "label": "Padding around the content (right)",
+                            "type": "padding",
+                            "description": "The content grid column padding when the image is on the left and content on the right.",
+                            "defaultValue": "0 50px 0 0",
+                            "render": {
+                                "type": "css-head",
+                                "cssVariable": "--ImageBesideContent-content-padding-right"
+                            }
+                        },
+                        {
+                            "name": "blockImageBesideContentContentPaddingLeft",
+                            "label": "Padding around the content (left)",
+                            "type": "padding",
+                            "description": "The content padding is when the image is on the right and content on the left.",
+                            "defaultValue": "0 0 0 50px",
+                            "render": {
+                                "type": "css-head",
+                                "cssVariable": "--ImageBesideContent-content-padding-left"
+                            }
+                        },
+                        {
+                            "name": "blockImageBesideContentContentPaddingSmall",
+                            "label": "Padding around the content (small screens)",
+                            "type": "padding",
+                            "description": "The content padding when the image and content columns are stacked.",
+                            "defaultValue": "15px 0 50px 0",
+                            "render": {
+                                "type": "css-head",
+                                "cssVariable": "--ImageBesideContent-content-padding-small"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Blocks - Image Gallery / Slider",
             "description": "Styles for the \"Image Gallery\" block. This includes styles when it's displayed as a Grid or as a Slider.",
             "groups": [

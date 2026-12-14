@@ -38,31 +38,36 @@
     {% else %}
         {# Column mode (default): image and content in separate columns #}
         {% if image %}
-            {% set ncClass = "nc-1 nc-2-lg" %}
-            {% set imageCol = 'col-1-1 col-1-2-lg' %}
-            {% set contentCol = 'col-1-1 col-1-2-lg' %}
+            {# Set up grid configurations for different image widths #}
+            {% set widthTwoThirds = {ncClass: 'nc-1 nc-2-md', imageCol: 'col-1-1 col-1-2-md col-2-3-lg', contentCol: 'col-1-1 col-1-2-md col-1-3-lg'} %}
+            {% set widthHalf = {ncClass: 'nc-1 nc-2-md', imageCol: 'col-1-1 col-1-2-lg', contentCol: 'col-1-1 col-1-2-lg'} %}
+            {% set widthThird = {ncClass: 'nc-1 nc-2-md', imageCol: 'col-1-1 col-1-2-md col-1-3-lg', contentCol: 'col-1-1 col-1-2-md col-2-3-lg'} %}
+            {% set widthQuarter = {ncClass: 'nc-1 nc-2-md', imageCol: 'col-1-1 col-1-2-md col-1-4-lg', contentCol: 'col-1-1 col-1-2-md col-3-4-lg'} %}
+
+            {# Set the default grid configuration to widthHalf #}
+            {% set gridConfig = widthHalf %}
+
+            {# Set the grid configuration based on the image width #}
             {% if imageWidth == 'two-thirds' %}
-                {% set imageCol = 'col-1-1 col-1-2-md col-2-3-lg' %}
-                {% set contentCol = 'col-1-1 col-1-2-md col-1-3-lg' %}
-                {% set ncClass = "nc-1 nc-2-md" %}
+                {% set gridConfig = widthTwoThirds %}
             {% elseif imageWidth == 'third' %}
-                {% set imageCol = 'col-1-1 col-1-2-md col-1-3-lg' %}
-                {% set contentCol = 'col-1-1 col-1-2-md col-2-3-lg' %}
-                {% set ncClass = "nc-1 nc-2-md" %}
+                {% set gridConfig = widthThird %}
             {% elseif imageWidth == 'quarter' %}
-                {% set imageCol = 'col-1-1 col-1-2-md col-1-4-lg' %}
-                {% set contentCol = 'col-1-1 col-1-2-md col-3-4-lg' %}
-                {% set ncClass = "nc-1 nc-2-md" %}
-            {% endif %}
-            {% if image.alignment == 'right' %}
-                {% set imageCol = imageCol ~ ' order-2-lg' %}
-                {% set contentCol = contentCol ~ ' order-1-lg' %}
+                {% set gridConfig = widthQuarter %}
             {% endif %}
 
+            {# If the image is aligned to the right, swap the order of the image and content #}
+            {% if image.alignment == 'right' %}
+                {% set gridConfig.imageCol = gridConfig.imageCol ~ ' order-2-lg' %}
+                {% set gridConfig.contentCol = gridConfig.contentCol ~ ' order-1-lg' %}
+            {% endif %}
+
+            {# Set the image to full width #}
             {% do image.setClass('w-100') %}
 
-            <div class="grid g-2 g-4-lg {{ ncClass }}">
-                <div class="{{ imageCol }}">
+            {# Render the image and content in the grid #}
+            <div class="grid {{ gridConfig.ncClass }}">
+                <div class="{{ gridConfig.imageCol }}">
                     {% if verticalAlignment == 'center' || verticalAlignment == 'center-image' %}
                         <div class="flex flex-col justify-center h-100">
                             {{ image.tag }}
@@ -74,13 +79,13 @@
                     {% endif %}
                 </div>
                 {% if content %}
-                    <div class="{{ contentCol }}">
+                    <div class="{{ gridConfig.contentCol }}">
                         {% if verticalAlignment == 'center' %}
                             <div class="flex align-center h-100 w-1-1">
-                                <div class="clearfix first-child-mt-0 last-child-mb-0 w-1-1">{{ content }}</div>
+                                <div class="ImageBesideContent-content ImageBesideContent-content--{{ image.alignment == 'right' ? 'left' : 'right' }} clearfix first-child-mt-0 last-child-mb-0">{{ content }}</div>
                             </div>
                         {% else %}
-                            <div class="clearfix first-child-mt-0 last-child-mb-0">{{ content }}</div>
+                            <div class="ImageBesideContent-content ImageBesideContent-content--{{ image.alignment == 'right' ? 'left' : 'right' }} clearfix first-child-mt-0 last-child-mb-0">{{ content }}</div>
                         {% endif %}
                     </div>
                 {% endif %}
