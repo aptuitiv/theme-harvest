@@ -44,8 +44,8 @@
 }
 
 /**
- * UI States
- */
+  * UI States
+  */
 
 .Button:hover,
 .Button[href^='tel']:hover,
@@ -62,17 +62,16 @@
 }
 
 /**
- * Color variants
- */
+  * Color variants
+  */
 
 .Button--alt,
 .Button--alt[href^='tel'] {
-    background: var(--Button-alt-background, var(--Button-background));
-    border: var(--Button-alt-border-width, var(--Button-border-width)) solid
-        var(--Button-alt-border-color, var(--Button-border-color));
+    background: var(--Button-alt-background);
+    border: var(--Button-alt-border-width) solid var(--Button-alt-border-color);
     border-radius: var(--Button-alt-border-radius, var(--Button-border-radius));
-    box-shadow: var(--Button-alt-box-shadow, var(--Button-box-shadow, none));
-    color: var(--Button-alt-color, var(--Button-color));
+    box-shadow: var(--Button-alt-box-shadow, none);
+    color: var(--Button-alt-color);
     font-family: var(--Button-alt-font-family, var(--Button-font-family));
     font-size: var(--Button-alt-font-size, var(--Button-font-size));
     font-style: var(--Button-alt-font-style, var(--Button-font-style));
@@ -91,25 +90,21 @@
 .Button--alt[href^='tel']:focus,
 .Button--alt:active,
 .Button--alt[href^='tel']:active {
-    background: var(--Button-alt-background-hover, var(--Button-background-hover));
-    border-color: var(--Button-alt-border-color-hover, var(--Button-border-color-hover));
-    box-shadow: var(
-        --Button-alt-box-shadow-hover,
-        var(--Button-alt-box-shadow, var(--Button-box-shadow-hover, var(--Button-box-shadow, none)))
-    );
-    color: var(--Button-alt-color-hover, var(--Button-color-hover));
+    background: var(--Button-alt-background-hover);
+    border-color: var(--Button-alt-border-color-hover);
+    box-shadow: var(--Button-alt-box-shadow-hover, var(--Button-alt-box-shadow, none));
+    color: var(--Button-alt-color-hover);
     font-style: var(--Button-alt-font-style-hover, var(--Button-font-style-hover));
     text-decoration: var(--Button-alt-text-decoration-hover, var(--Button-text-decoration-hover));
 }
 
 .Button--alt2,
 .Button--alt2[href^='tel'] {
-    background: var(--Button-alt2-background, var(--Button-background));
-    border: var(--Button-alt2-border-width, var(--Button-border-width)) solid
-        var(--Button-alt2-border-color, var(--Button-border-color));
+    background: var(--Button-alt2-background);
+    border: var(--Button-alt2-border-width) solid var(--Button-alt2-border-color);
     border-radius: var(--Button-alt2-border-radius, var(--Button-border-radius));
-    box-shadow: var(--Button-alt2-box-shadow, var(--Button-box-shadow, none));
-    color: var(--Button-alt2-color, var(--Button-color));
+    box-shadow: var(--Button-alt2-box-shadow, none);
+    color: var(--Button-alt2-color);
     font-family: var(--Button-alt2-font-family, var(--Button-font-family));
     font-size: var(--Button-alt2-font-size, var(--Button-font-size));
     font-style: var(--Button-alt2-font-style, var(--Button-font-style));
@@ -128,20 +123,17 @@
 .Button--alt2[href^='tel']:focus,
 .Button--alt2:active,
 .Button--alt2[href^='tel']:active {
-    background: var(--Button-alt2-background-hover, var(--Button-background-hover));
-    border-color: var(--Button-alt2-border-color-hover, var(--Button-border-color-hover));
-    box-shadow: var(
-        --Button-alt2-box-shadow-hover,
-        var(--Button-alt2-box-shadow, var(--Button-box-shadow-hover, var(--Button-box-shadow, none)))
-    );
-    color: var(--Button-alt2-color-hover, var(--Button-color-hover));
+    background: var(--Button-alt2-background-hover);
+    border-color: var(--Button-alt2-border-color-hover);
+    box-shadow: var(--Button-alt2-box-shadow-hover, var(--Button-alt2-box-shadow, none));
+    color: var(--Button-alt2-color-hover);
     font-style: var(--Button-alt2-font-style-hover, var(--Button-font-style-hover));
     text-decoration: var(--Button-alt2-text-decoration-hover, var(--Button-text-decoration-hover));
 }
 
 /**
- * Size modifiers
- */
+  * Size modifiers
+  */
 
 .Button--lg,
 .Button--lg[href^='tel'] {
