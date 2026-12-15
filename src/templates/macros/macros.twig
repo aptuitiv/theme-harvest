@@ -45,16 +45,19 @@
         {% do _page.registerJs('splide/splide.min.js'|theme_url) %}
     {% endif %}
 {% endmacro %}
+
 {# Macro to load fslightbox #}
 {% macro loadLightbox() %}
-    {% inlinejs %}
-        loadjs.ready('main', {
-            success: function() {
-                loadjs(['{{ '/js/lightbox.js'|theme_url }}'], 'lightbox');
-            }
-        });
-    {% endinlinejs %}
-    {% do _page.registerJs('/js/lightbox.js'|theme_url) %}
+    {% if _page.hasJs('/js/lightbox.js'|theme_url) == false %}
+        {% inlinejs %}
+            loadjs.ready('main', {
+                success: function() {
+                    loadjs(['{{ '/js/lightbox.js'|theme_url }}'], 'lightbox');
+                }
+            });
+        {% endinlinejs %}
+        {% do _page.registerJs('/js/lightbox.js'|theme_url) %}
+    {% endif %}
 {% endmacro %}
 
 {# Macro to load Masonry Layout #}
